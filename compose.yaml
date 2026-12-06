@@ -1,0 +1,59 @@
+name: devops-a3-006
+
+services:
+  controller:
+    image: jenkins/jenkins:2.580.3-jdk21
+    container_name: sp23-bcs-006-jenkins-controller
+    ports:
+      - "127.0.0.1:8081:8080"
+    cpus: 1.0
+    mem_limit: 1024m
+    environment:
+      JAVA_OPTS: "-Xms128m -Xmx512m"
+    volumes:
+      - controller-home:/var/jenkins_home
+    networks:
+      - jenkins
+
+  agent:
+    profiles: [agent]
+    build:
+      context: ./jenkins/agent
+    image: sp23-bcs-006-jenkins-agent:local
+    container_name: sp23-bcs-006-jenkins-agent
+    depends_on:
+      - controller
+    cpus: 1.0
+    mem_limit: 768m
+    environment:
+      JENKINS_JAVA_OPTS: "-Xms64m -Xmx256m"
+    command:
+      - "-url"
+      - "http://controller:8080"
+      - "-name"
+      - "sp23-bcs-006-linux"
+      - "-webSocket"
+      - "-workDir"
+      - "/home/jenkins/agent"
+      - "-secret"
+      - "@/run/secrets/jenkins_agent_secret"
+    secrets:
+      - jenkins_agent_secret
+    volumes:
+      - agent-workspace:/home/jenkins/agent
+    networks:
+      - jenkins
+
+secrets:
+  jenkins_agent_secret:
+    file: ./secrets/jenkins-agent-secret
+
+volumes:
+  controller-home:
+    name: sp23-bcs-006-jenkins-home
+  agent-workspace:
+    name: sp23-bcs-006-agent-workspace
+
+networks:
+  jenkins:
+    name: sp23-bcs-006-jenkins-network
