@@ -142,10 +142,49 @@ Its health request to the Windows receiver returned HTTP 200 and
 | Credentials (`credentials`) | `1522.v3c31b_8ea_06fe` |
 | JUnit (`junit`) | `1458.1460.vd53b_087eeb_2c` |
 
-## Planned pipeline automation
+## Jenkins pipeline automation
 
-The future job `sp23-bcs-006-assignment-pipeline` will use SCM polling on
-`main` and schedule builds on the `sp23-bcs-006-linux` Agent. It will
-install dependencies in a virtual environment, run pytest, publish JUnit XML,
-and send the JSON report to the Windows receiver. Pipeline configuration and
-end-to-end build verification are pending.
+The Pipeline job is `sp23-bcs-006-assignment-pipeline`. In Jenkins, create a
+**Pipeline** item and select **Pipeline script from SCM**. Set SCM to **Git**,
+repository URL to `https://github.com/sp23-bcs-006-art/devops-a3-006.git`,
+branch specifier to `*/main`, and script path to `Jenkinsfile`. The public
+repository can be checked out without GitHub credentials. Run **Build Now**
+once to establish the SCM baseline. The Jenkinsfile polls once per minute
+with `pollSCM('* * * * *')` and queues later SCM changes automatically.
+
+The pipeline uses only the `sp23-bcs-006-linux` Agent, prevents overlapping
+builds, and applies a 20-minute pipeline timeout. Its stages are:
+
+1. **Checkout** clears the workspace, explicitly checks out the build-selected
+   SCM revision, and records the actual Git SHA.
+2. **Environment Check** verifies the Agent name and records the job, build,
+   workspace, URL, Git SHA, timestamp, and tool versions in
+   `evidence/build-environment.txt`.
+3. **Install Dependencies** creates `.venv` and installs the versions pinned
+   in `requirements.txt`.
+4. **Test** runs the three existing pytest tests and saves `pytest.log`,
+   `pytest-exit-code.txt`, and `pytest-report.xml` under `evidence/`.
+5. **Generate Report** uses `scripts/generate_test_report.py` to validate and
+   convert the XML to `evidence/testreport.json`.
+6. **Archive Artifacts** archives the generated evidence and publishes
+   available JUnit results in Jenkins.
+7. **Send Report** posts the JSON to
+   `http://host.docker.internal:5001/report` and requires HTTP 2xx.
+
+The JSON includes `registration_number`, `job_name`, `build_number`,
+`agent_name`, `build_url`, `git_commit_sha`, and `execution_timestamp`.
+It also includes `total_tests`, `passed_tests`, `failed_tests`, `errors`,
+`skipped_tests`, `pytest_exit_code`, `overall_status`, and the individual
+`tests` with outcome and available failure details. Statuses are `success`,
+`failure`, and `infrastructure_error`. Unavailable counts remain JSON
+`null`, and a diagnostic explains missing, malformed, or inconsistent data.
+
+A nonzero pytest status is preserved and the pipeline archives and sends the
+evidence before marking the build **FAILURE**. Unexpected stage problems use
+post-build fallback reporting where the workspace remains reachable. The
+pipeline tracks archiving and the send attempt so fallback does not duplicate
+them. A delivery error fails the build and leaves the evidence in Jenkins.
+Use the receiver startup command above and check Agent-to-host connectivity
+before the first build. Read build results from **Build History**, **Console
+Output**, **Test Result**, and **Artifacts** on the Jenkins job page. The
+intentional failed-build demonstration is scheduled for Task 6.
