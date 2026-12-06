@@ -1,0 +1,55 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Generated reports, logs, and evidence
+/evidence/
+/reports/
+testreport.json
+pytest-report*.json
+pytest-report*.xml
+junit*.xml
+.testreport-*.tmp
+*.log
+*.log.*
+
+# Credentials and local Jenkins state
+.env
+.env.*
+!.env.example
+credentials.json
+credentials.xml
+*.pem
+*.key
+*.pfx
+*.p12
+agent-secret*
+jenkins-agent-secret*
+jenkins_agent_secret*
+secrets/
+/jenkins_home/
+/jenkins_agent/
+/jenkins_agent_workdir/
+/jenkins-data/
+/jenkins-agent-data/
+
+.vscode/

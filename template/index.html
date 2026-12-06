@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="University Assignment Submission Portal for COMSATS University Islamabad, Attock Campus."
+    >
+    <title>Assignment Submission Portal | COMSATS Attock</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="university-brand" href="#" aria-label="COMSATS University Islamabad, Attock Campus">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span class="brand-copy">
+            <span class="university-name">COMSATS University Islamabad</span>
+            <span class="campus-name">Attock Campus</span>
+          </span>
+        </a>
+        <span class="header-tag">CSC418&nbsp; · &nbsp;DevOps for Cloud Computing</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="page-intro" aria-labelledby="page-title">
+        <p class="eyebrow">STUDENT SERVICES <span aria-hidden="true">/</span> COURSEWORK</p>
+        <h1 id="page-title">Assignment Submission Portal</h1>
+        <p class="intro-copy">
+          Submit your coursework details and access the assignment submission list.
+        </p>
+      </section>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <p class="flash-message flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+            {{ message }}
+          </p>
+        {% endfor %}
+      {% endwith %}
+
+      <section class="card form-card" aria-labelledby="submission-heading">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">COURSE CSC418</p>
+            <h2 id="submission-heading">Submit an assignment</h2>
+          </div>
+          <span class="required-note"><span aria-hidden="true">*</span> Required fields</span>
+        </div>
+
+        <form action="{{ url_for('home') }}" method="post">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="student-name">Student Name <span aria-hidden="true">*</span></label>
+              <input
+                id="student-name"
+                name="name"
+                type="text"
+                placeholder="e.g. Ayesha Khan"
+                autocomplete="name"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="registration-number">Registration Number <span aria-hidden="true">*</span></label>
+              <input
+                id="registration-number"
+                name="registration_number"
+                type="text"
+                placeholder="e.g. FA24-BSE-001"
+                autocomplete="off"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="assignment-title">Assignment Title <span aria-hidden="true">*</span></label>
+              <input
+                id="assignment-title"
+                name="assignment_title"
+                type="text"
+                placeholder="Enter your assignment title"
+                required
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="submission-url">Submission URL <span aria-hidden="true">*</span></label>
+              <input
+                id="submission-url"
+                name="submission_url"
+                type="url"
+                placeholder="https://example.com/your-assignment"
+                autocomplete="url"
+                required
+              >
+            </div>
+          </div>
+          <div class="form-actions">
+            <p class="form-note">Submit your assignment details for this course.</p>
+            <button type="submit">
+              Submit Assignment
+              <span class="button-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card submissions-card" aria-labelledby="submissions-heading">
+        <div class="section-heading submissions-heading">
+          <div>
+            <p class="section-kicker">CLASS RECORD</p>
+            <h2 id="submissions-heading">Submitted Assignments</h2>
+          </div>
+          <span class="record-count">{{ submissions|length }} submission{% if submissions|length != 1 %}s{% endif %}</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Student Name</th>
+                <th scope="col">Registration Number</th>
+                <th scope="col">Assignment Title</th>
+                <th scope="col">Submission URL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for submission in submissions %}
+              <tr>
+                <td>{{ submission.name }}</td>
+                <td>{{ submission.registration_number }}</td>
+                <td>{{ submission.assignment_title }}</td>
+                <td><a href="{{ submission.submission_url }}" target="_blank" rel="noopener noreferrer">View submission</a></td>
+              </tr>
+              {% else %}
+              <tr>
+                <td class="empty-state" colspan="4">
+                  <span class="empty-icon" aria-hidden="true">—</span>
+                  <span>No assignments submitted yet.</span>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-university">COMSATS University Islamabad <span>–</span> Attock Campus</p>
+        <p class="footer-course">DevOps for Cloud Computing <span aria-hidden="true">·</span> CSC418</p>
+      </div>
+    </footer>
+  </body>
+</html>
