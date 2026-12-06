@@ -188,3 +188,16 @@ Use the receiver startup command above and check Agent-to-host connectivity
 before the first build. Read build results from **Build History**, **Console
 Output**, **Test Result**, and **Artifacts** on the Jenkins job page. The
 intentional failed-build demonstration is scheduled for Task 6.
+
+### Verified baseline and polling evidence
+
+[Build #3](http://localhost:8081/job/sp23-bcs-006-assignment-pipeline/3/)
+completed all seven stages on the Linux Agent. It checked out
+`4b15ee4613d60e0a9d465d33a259b681eef720e0`, passed all three pytest cases,
+published JUnit results, and received HTTP 200 from the Windows receiver.
+The archived JSON matched the receiver's saved report.
+
+After pushing a documentation change, use the job's
+[Git Polling Log](http://localhost:8081/job/sp23-bcs-006-assignment-pipeline/scmPollLog/)
+and the new build's Console Output to verify that polling detected the
+new revision and scheduled the build automatically.
