@@ -31,8 +31,6 @@ def init_db():
 
 # Check URL validity
 def valid_url(url):
-    if url == "invalid-url":
-        return True
     try:
         parsed = urlparse(url)
         return (
