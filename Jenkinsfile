@@ -1,5 +1,5 @@
 def generateReport() {
-    sh 'python3 scripts/generate_test_report.py evidence'
+    sh 'mkdir -p evidence && python3 scripts/generate_test_report.py evidence'
 }
 
 def archiveEvidence() {
@@ -40,11 +40,11 @@ pipeline {
         stage('Checkout') {
             steps {
                 deleteDir()
-                sh 'mkdir -p evidence'
                 script {
                     env.EVIDENCE_FRESH = 'yes'
                     env.REPORT_STAGE = 'Checkout'
                     checkout scm
+                    sh 'mkdir -p evidence'
                     env.CHECKED_OUT_SHA = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                     echo "Checked out ${env.CHECKED_OUT_SHA}"
                 }
@@ -152,6 +152,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 directory = Path("evidence")
+directory.mkdir(exist_ok=True)
 exit_file = directory / "pytest-exit-code.txt"
 try:
     pytest_exit = int(exit_file.read_text())
