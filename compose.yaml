@@ -41,6 +41,8 @@ services:
       - jenkins_agent_secret
     volumes:
       - agent-workspace:/home/jenkins/agent
+      - type: tmpfs
+        target: /home/jenkins/.jenkins
     networks:
       - jenkins
 

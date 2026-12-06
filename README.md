@@ -55,12 +55,12 @@ See the [Jenkins Java support policy](https://www.jenkins.io/doc/book/platform-i
 | Controller | `sp23-bcs-006-jenkins-controller` | 1 CPU | 1024 MiB | 128-512 MiB | `sp23-bcs-006-jenkins-home` | `/var/jenkins_home` |
 | Agent | `sp23-bcs-006-jenkins-agent` | 1 CPU | 768 MiB | 64-256 MiB | `sp23-bcs-006-agent-workspace` | `/home/jenkins/agent` |
 
-The built Agent image was verified with Remoting 3396.ve02b_5cde31b_2, Python 3.13.5, pip 25.1.1, Git 2.47.3, and curl 8.14.1.
+The running Agent was verified with Remoting 3396.ve02b_5cde31b_2, Python 3.13.5, pip 25.1.1, Git 2.47.3, and curl 8.14.1.
 
 The services share `sp23-bcs-006-jenkins-network`. The Controller UI binds to
 `127.0.0.1:8081`. The Agent uses an inbound WebSocket connection to
 `http://controller:8080` on the Docker network. The Agent runs as the non-root
-`jenkins` user and has Python, pip, virtual environment support, Git, and curl.
+`jenkins` user (UID and GID 1000) and has Python, pip, virtual environment support, Git, and curl. The base image's unused `/home/jenkins/.jenkins` mount uses temporary storage. The dedicated workspace is the Agent's persistent volume.
 
 ### Initialize the Controller
 
@@ -121,6 +121,26 @@ docker compose exec -T agent curl -fsS http://host.docker.internal:5001/health
 Confirm the Agent is online at
 http://localhost:8081/computer/sp23-bcs-006-linux/. Start the Windows report
 receiver before running the Agent health check.
+
+### Verified runtime configuration
+
+The Controller is initialized with authentication and CSRF protection enabled.
+Its built-in node has zero executors. The permanent Agent
+`sp23-bcs-006-linux` is online over WebSocket with one executor, label
+`sp23-bcs-006-linux`, and exclusive label-based usage. Docker inspection
+confirmed the CPU and memory limits, both named volumes, and shared network.
+The running Agent created a virtual environment inside its mounted workspace.
+Its health request to the Windows receiver returned HTTP 200 and
+`Report receiver is running`.
+
+| Enabled plugin | Verified version |
+| --- | --- |
+| Pipeline (`workflow-aggregator`) | `608.v67378e9d3db_1` |
+| Pipeline: Declarative (`pipeline-model-definition`) | `2.2293.v6e7193cec599` |
+| Git (`git`) | `5.11.0` |
+| GitHub (`github`) | `1.48.0` |
+| Credentials (`credentials`) | `1522.v3c31b_8ea_06fe` |
+| JUnit (`junit`) | `1458.1460.vd53b_087eeb_2c` |
 
 ## Planned pipeline automation
 
