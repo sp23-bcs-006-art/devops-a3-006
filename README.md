@@ -47,13 +47,15 @@ The latest accepted payload is written to `testreport.json`. Each accepted paylo
 
 The Controller uses the official Jenkins LTS image `jenkins/jenkins:2.580.3-jdk21`.
 The custom Agent uses the official Debian inbound Agent base
-`jenkins/inbound-agent:3396.ve02b_5cde31b_2-5-jdk21`. Both use Java 21.
+`jenkins/inbound-agent:3396.ve02b_5cde31b_2-5-jdk21`. Both were verified with Eclipse Temurin 21.0.13.1.
 See the [Jenkins Java support policy](https://www.jenkins.io/doc/book/platform-information/support-policy-java/).
 
 | Service | Container | CPU limit | RAM limit | JVM heap | Persistent volume | Container path |
 | --- | --- | --- | --- | --- | --- | --- |
 | Controller | `sp23-bcs-006-jenkins-controller` | 1 CPU | 1024 MiB | 128-512 MiB | `sp23-bcs-006-jenkins-home` | `/var/jenkins_home` |
 | Agent | `sp23-bcs-006-jenkins-agent` | 1 CPU | 768 MiB | 64-256 MiB | `sp23-bcs-006-agent-workspace` | `/home/jenkins/agent` |
+
+The built Agent image was verified with Remoting 3396.ve02b_5cde31b_2, Python 3.13.5, pip 25.1.1, Git 2.47.3, and curl 8.14.1.
 
 The services share `sp23-bcs-006-jenkins-network`. The Controller UI binds to
 `127.0.0.1:8081`. The Agent uses an inbound WebSocket connection to
